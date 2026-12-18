@@ -3,64 +3,195 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tower Defense</title>
+  <meta name="theme-color" content="#17251f" />
+  <title>Tower Defense — рубеж обороны</title>
   <link rel="stylesheet" href="./style.css" />
+  <link rel="icon" href="data:," />
 </head>
 <body>
   <div class="app">
-    <header class="hud">
-      <div class="hud-top">
-        <div>
-          <h1>Tower Defense</h1>
-          <p class="hint">Выбери башню, поставь её на площадку и отражай волны.</p>
-        </div>
-        <div class="stats">
-          <div class="stat"><span class="stat-label">Монеты</span><span id="coins" class="stat-value">120</span></div>
-          <div class="stat"><span class="stat-label">Жизни</span><span id="lives" class="stat-value">10</span></div>
-          <div class="stat"><span class="stat-label">Волна</span><span id="wave" class="stat-value">0 / 5</span></div>
-        </div>
-      </div>
-
-      <div class="controls">
-        <div class="build-menu" id="buildMenu">
-          <span class="build-title">Постройка:</span>
-          <button class="btn btn-build" data-type="cannon"><span class="btn-name">Пушка</span><span class="btn-cost">50</span></button>
-          <button class="btn btn-build" data-type="frost"><span class="btn-name">Лёд</span><span class="btn-cost">75</span></button>
-          <button class="btn btn-build" data-type="mortar"><span class="btn-name">Мортира</span><span class="btn-cost">100</span></button>
-          <button class="btn btn-secondary" id="buildCancel">Отмена</button>
-          <span class="build-hint" id="buildHint">Выбери свободную площадку на карте</span>
-        </div>
-
-        <div class="wave-controls">
-          <button class="btn btn-primary" id="startWaveBtn">Начать волну</button>
-          <span class="wave-status" id="waveStatus"></span>
-        </div>
-      </div>
-
-      <div class="controls upgrade-bar">
-        <div class="upgrade-info">
-          <span class="build-title">Выбранная башня:</span>
-          <span class="upgrade-name" id="upgradeName">—</span>
-          <span class="upgrade-details" id="upgradeDetails">Кликни по башне на карте.</span>
-        </div>
-        <button class="btn btn-upgrade" id="upgradeBtn" disabled>Улучшить</button>
-      </div>
+    <header class="masthead">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">◆</span><strong>TOWER DEFENSE</strong></div>
+      <span class="masthead-caption">Рубеж обороны</span>
+      <button class="btn btn-secondary hidden" id="pauseBtn" type="button">Ⅱ &nbsp; Пауза <kbd>Esc</kbd></button>
     </header>
 
-    <main class="game-shell">
-      <canvas id="game" width="960" height="640" aria-label="Игровое поле" role="img"></canvas>
-      <div class="overlay hidden" id="overlay">
-        <div class="overlay-card">
-          <h2 id="overlayTitle">Поражение</h2>
-          <p id="overlayText">База уничтожена. Попробуй ещё раз.</p>
-          <button class="btn btn-primary" id="restartBtn">Начать заново</button>
+    <!-- Главное меню и предварительный просмотр первой карты. -->
+    <section class="view front" id="menuScreen">
+      <div class="front-copy">
+        <p class="eyebrow">РУБЕЖ ОБОРОНЫ</p>
+        <h1>Удержи<br />позицию.</h1>
+        <p class="intro">Строй башни, отражай волны и защищай базу. Пять рубежей. Десятки волн. Подготовь оборону и управляй поддержкой в бою.</p>
+        <div class="menu-buttons">
+          <button class="btn btn-primary" id="playBtn">Играть · уровень 1 <span>›</span></button>
+          <button class="btn hidden" id="resumeCheckpointBtn">Продолжить кампанию <span>›</span></button>
+          <button class="btn" id="levelsBtn">Выбор уровня <span>›</span></button>
+          <button class="btn" id="researchBtn">Арсенал и исследования <span>›</span></button>
+          <button class="btn" id="settingsBtn">Настройки <span>›</span></button>
+          <button class="btn btn-secondary" id="exitBtn">Выход <span>›</span></button>
         </div>
+        <p class="caption" id="menuProgress"></p>
       </div>
-    </main>
+      <div class="front-visual">
+        <div class="preview-heading"><span>КАРТА 01</span><strong>Зелёный рубеж</strong></div>
+        <canvas id="menuMap" width="960" height="600" aria-label="Предварительный вид карты первого уровня" role="img"></canvas>
+        <div class="preview-footer"><span><i class="dot"></i> База под охраной</span><span>16 × 10</span></div>
+      </div>
+    </section>
 
-    <footer class="status" id="status">Готово к игре. Нажми «Начать волну».</footer>
+    <!-- Карты уровней строятся из одной конфигурации в game.js. -->
+    <section class="view hidden" id="levelsScreen">
+      <div class="section-heading">
+        <div><h1>Выбор уровня</h1><p class="hint">Побеждай на предыдущем рубеже, чтобы открыть следующий.</p></div>
+        <button class="btn btn-secondary" id="levelsBackBtn">‹ В главное меню</button>
+      </div>
+      <div class="level-grid" id="levelList"></div>
+    </section>
+
+    <section class="view hidden" id="researchScreen">
+      <div class="section-heading"><div><h1>Арсенал</h1><p class="hint" id="researchBalance"></p></div><button class="btn btn-secondary" id="researchBackBtn">‹ В главное меню</button></div>
+      <h2 class="section-title">Исследования штаба</h2>
+      <div class="research-grid" id="researchList"></div>
+      <button class="btn btn-secondary" id="resetResearchBtn">Сбросить исследования и вернуть медали</button>
+      <h2 class="section-title">Боевые единицы</h2>
+      <div class="codex-grid" id="codexList"></div>
+    </section>
+    <section class="view game-view hidden" id="gameScreen">
+      <header class="hud">
+        <div class="hud-top">
+          <div class="map-heading"><p class="eyebrow" id="levelNumber">УРОВЕНЬ 01</p><h1 id="levelName">Зелёный рубеж</h1><p class="hint" id="difficultyLabel"></p></div>
+          <div class="stats">
+            <div class="stat"><span class="stat-label">Монеты</span><span id="coins" class="stat-value gold">0</span></div>
+            <div class="stat"><span class="stat-label">Жизни</span><span id="lives" class="stat-value">0</span></div>
+            <div class="stat"><span class="stat-label">Волна</span><span id="wave" class="stat-value">0 / 5</span></div>
+            <div class="stat"><span class="stat-label">Враги убиты</span><span id="kills" class="stat-value">0</span></div>
+            <div class="stat"><span class="stat-label">Очки</span><span id="score" class="stat-value">0</span></div>
+          </div>
+        </div>
+      </header>
+      <div class="battle-layout">
+        <main class="game-shell">
+          <div class="battle-topline"><span id="battlePhase">ПОДГОТОВКА</span><div class="speed-controls" aria-label="Скорость симуляции"><button class="speed-btn active" data-speed="1" aria-pressed="true">1×</button><button class="speed-btn" data-speed="2" aria-pressed="false">2×</button><button class="speed-btn" data-speed="3" aria-pressed="false">3×</button></div></div>
+          <div class="boss-box hidden" id="bossBox"><div><span>КОМАНДИР</span><span id="bossHealthText"></span></div><progress id="bossHealth" max="100" value="100"></progress></div>
+          <canvas id="game" width="960" height="600" aria-label="Игровое поле" role="img"></canvas>
+          <div class="map-legend"><span><i class="legend-path"></i> Маршрут врагов</span><span><i class="legend-plot"></i> Площадка</span><span>Клик — построить / выбрать</span></div>
+        <div class="support-panel"><div class="panel-heading"><h2>Тактическая поддержка</h2><span class="caption" id="aimHint">Выбери команду</span></div><div class="support-buttons">
+            <button class="btn ability-btn" id="strikeBtn"><span class="ability-symbol strike-symbol">✦</span><span><b>Артудар</b><small id="strikeTimer">Готов · Q</small></span></button>
+            <button class="btn ability-btn" id="empBtn"><span class="ability-symbol emp-symbol">◎</span><span><b>ЭМИ</b><small id="empTimer">Готов · E</small></span></button>
+            <button class="btn ability-btn" id="droneBtn"><img src="./assets/kenney-td/unit_drone.png" alt="" /><span><b>Дрон</b><small id="droneStatus">Переместить · R</small></span></button>
+          </div></div>
+        </main>
+        <aside class="control-panel">
+          <div class="wave-controls">
+            <button class="btn btn-primary" id="startWaveBtn">Начать волну</button>
+            <span class="wave-status" id="waveStatus"></span>
+            <progress id="waveProgress" value="0" max="1" aria-label="Прогресс волны"></progress>
+            <div class="wave-preview" id="wavePreview"></div>
+            <div class="caption" id="waveRemaining"></div>
+          </div>
+          <div class="build-menu" id="buildMenu">
+            <div class="panel-heading"><h2>Постройка</h2><button class="text-btn" id="buildCancel">Отмена</button></div>
+            <button class="btn btn-build" data-type="cannon"><img src="./assets/kenney-td/gun_cannon.png" alt="" /><span class="tower-label"><span class="btn-name">Пушка</span><small>Универсальная</small></span><span class="btn-cost"></span></button>
+            <button class="btn btn-build" data-type="frost"><img src="./assets/kenney-td/gun_frost.png" alt="" /><span class="tower-label"><span class="btn-name">Лёд</span><small>Замедляет цель</small></span><span class="btn-cost"></span></button>
+            <button class="btn btn-build" data-type="mortar"><img src="./assets/kenney-td/gun_mortar.png" alt="" /><span class="tower-label"><span class="btn-name">Мортира</span><small>Наземный взрыв</small></span><span class="btn-cost"></span></button>
+            <button class="btn btn-build" data-type="pulse"><span class="pulse-icon" aria-hidden="true">◎</span><span class="tower-label"><span class="btn-name">Импульс</span><small>Замедление по площади</small></span><span class="btn-cost"></span></button>
+            <button class="btn btn-build" data-type="aa"><img src="./assets/kenney-td/gun_aa.png" alt="" /><span class="tower-label"><span class="btn-name">ЗРК</span><small>Защита от авиации</small></span><span class="btn-cost"></span></button>
+            <button class="btn btn-build" data-type="rail"><img src="./assets/kenney-td/gun_rail.png" alt="" /><span class="tower-label"><span class="btn-name">Рельсотрон</span><small>Пробивает броню</small></span><span class="btn-cost"></span></button>
+            <p class="build-hint" id="buildHint">Выбери башню и свободную площадку.</p>
+          </div>
+          <div class="upgrade-bar">
+            <div class="panel-heading"><h2>Башня</h2><span class="caption" id="upgradeName">Не выбрана</span></div>
+            <p class="upgrade-details" id="upgradeDetails">Кликни по построенной башне.</p>
+            <label class="target-row" for="targetPriority">Приоритет цели <select id="targetPriority" disabled><option value="first">Ближе к базе</option><option value="strong">Сильный</option><option value="weak">Слабый</option><option value="near">Ближайший</option><option value="air">Авиация</option></select></label>
+            <div class="specializations hidden" id="specializationPanel"><button class="btn spec-btn" id="specA"></button><button class="btn spec-btn" id="specB"></button></div>
+            <div class="tower-actions">
+              <button class="btn btn-upgrade" id="upgradeBtn" disabled>Улучшить</button>
+              <button class="btn btn-danger" id="sellBtn" disabled>Продать</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+      <div class="enemy-legend">
+        <span><img src="./assets/kenney-td/unit_walker.png" alt="" /> Обычный</span>
+        <span><img src="./assets/kenney-td/unit_fast.png" alt="" /> Быстрый</span>
+        <span><img src="./assets/kenney-td/unit_tank.png" alt="" /> Бронированный</span>
+        <span><img src="./assets/kenney-td/unit_flyer.png" alt="" /> Летающий</span>
+        <span><img src="./assets/kenney-td/unit_shield.png" alt="" /> Щитоносец</span>
+        <span><img src="./assets/kenney-td/unit_repair.png" alt="" /> Ремонтник</span>
+        <span><img src="./assets/kenney-td/unit_boss.png" alt="" /> Командир</span>
+      </div>
+      <footer class="status" id="status" aria-live="polite"></footer>
+    </section>
+
+    <section class="view exit-screen hidden" id="exitScreen">
+      <h1>Игра завершена</h1>
+      <p class="intro">Прогресс и настройки сохранены. Можно закрыть вкладку браузера.</p>
+      <button class="btn btn-primary" id="exitBackBtn">Вернуться в главное меню</button>
+    </section>
+
+    <!-- Общий модальный слой: пауза, настройки, итог волны и итог уровня. -->
+    <div class="overlay hidden" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
+      <div class="overlay-card">
+        <section id="pausePanel" class="modal-panel hidden">
+          <p class="eyebrow">БОЙ ПРИОСТАНОВЛЕН</p>
+          <h2 tabindex="-1">Пауза</h2>
+          <div class="menu-buttons">
+            <button class="btn btn-primary" id="resumeBtn">Продолжить</button>
+            <button class="btn" id="pauseSettingsBtn">Настройки</button>
+            <button class="btn btn-secondary" id="pauseMenuBtn">В главное меню</button>
+          </div>
+        </section>
+
+        <section id="settingsPanel" class="modal-panel hidden">
+          <h2 tabindex="-1">Настройки</h2>
+          <label class="setting-row" for="musicVolume"><span>Громкость музыки</span><output id="musicValue"></output></label>
+          <input type="range" id="musicVolume" min="0" max="100" step="1" />
+          <label class="setting-row" for="soundVolume"><span>Громкость звуков</span><output id="soundValue"></output></label>
+          <input type="range" id="soundVolume" min="0" max="100" step="1" />
+          <label class="setting-row" for="difficulty">Сложность</label>
+          <select id="difficulty">
+            <option value="easy">Лёгкая</option><option value="normal">Средняя</option><option value="hard">Сложная</option>
+          </select>
+          <label class="setting-row" for="reducedEffects"><span>Уменьшить эффекты и вспышки</span><input type="checkbox" id="reducedEffects" /></label>
+          <label class="setting-row" for="waveDialogs"><span>Показывать итоги каждой волны</span><input type="checkbox" id="waveDialogs" /></label>
+          <p class="caption">Громкость меняется сразу. Сложность применяется при начале или перезапуске уровня.</p>
+          <div class="save-tools">
+            <button class="btn" id="exportBtn">Экспорт JSON</button>
+            <button class="btn" id="importBtn">Импорт JSON</button>
+            <input id="importFile" type="file" accept=".json,application/json" hidden />
+          </div>
+          <p class="caption" id="saveMessage" role="status"></p>
+          <button class="btn btn-primary modal-back" id="settingsBackBtn">Назад</button>
+        </section>
+
+        <section id="wavePanel" class="modal-panel hidden">
+          <p class="eyebrow">ПРОМЕЖУТОЧНЫЙ ИТОГ</p>
+          <h2 id="waveTitle" tabindex="-1">Волна отражена!</h2>
+          <div class="result-stats" id="waveResults"></div>
+          <p class="hint" id="waveBonus"></p>
+          <div class="menu-buttons">
+            <button class="btn btn-primary" id="continueWaveBtn">Продолжить</button>
+            <button class="btn" id="waveRestartBtn">Заново</button>
+            <button class="btn btn-secondary" id="waveMenuBtn">В главное меню</button>
+          </div>
+        </section>
+
+        <section id="resultPanel" class="modal-panel hidden">
+          <p class="eyebrow" id="resultEyebrow">ИТОГ БОЯ</p>
+          <h2 id="overlayTitle" tabindex="-1">Победа!</h2>
+          <p id="overlayText" class="hint"></p>
+          <div class="medals-result" id="resultMedals"></div><div class="result-stats" id="resultStats"></div>
+          <div class="menu-buttons">
+            <button class="btn btn-primary" id="nextLevelBtn">Следующий уровень</button>
+            <button class="btn" id="restartBtn">Заново</button>
+            <button class="btn btn-secondary" id="resultMenuBtn">В главное меню</button>
+          </div>
+        </section>
+      </div>
+    </div>
+    <footer class="app-footer"><span>HTML5 Canvas · Tower Defense</span><span>Esc — пауза · 1–6 — башни · Q/E/R — поддержка · F — скорость · Space — волна</span></footer>
   </div>
-
-  <script type="module" src="./game.js"></script>
+  <script defer src="./visuals.js"></script>
+  <script defer src="./game.js"></script>
 </body>
 </html>
