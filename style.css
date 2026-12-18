@@ -1,0 +1,324 @@
+:root {
+  --bg: #1a1f1a;
+  --panel: #242b24;
+  --panel-2: #2c352c;
+  --text: #e8efe6;
+  --muted: #a9b7a6;
+  --accent: #7fb069;
+  --accent-strong: #95c97a;
+  --danger: #d96c6c;
+  --gold: #f2c94c;
+  --border: #3a463a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: radial-gradient(circle at top, #2a342a 0%, var(--bg) 60%);
+  color: var(--text);
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+}
+
+.app {
+  width: min(100%, 1100px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hud {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hud-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.hud h1 {
+  margin: 0;
+  font-size: 28px;
+  letter-spacing: 0.5px;
+}
+
+.hint {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.stats {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.stat {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 14px;
+  min-width: 90px;
+  text-align: center;
+}
+
+.stat-label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.stat-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+#coins .stat-value,
+.stat-value.gold {
+  color: var(--gold);
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.build-menu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.build-title {
+  color: var(--muted);
+  font-size: 14px;
+  margin-right: 4px;
+}
+
+.build-hint {
+  color: var(--muted);
+  font-size: 13px;
+  margin-left: 6px;
+}
+
+.wave-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.wave-status {
+  color: var(--muted);
+  font-size: 13px;
+  min-width: 120px;
+}
+
+.btn {
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.15s, transform 0.05s, border-color 0.15s;
+}
+
+.btn:hover {
+  background: #364236;
+  border-color: #556655;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: #4f7a45;
+  border-color: #6a9a5e;
+  font-weight: 600;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #5f8f52;
+}
+
+.btn-secondary {
+  color: var(--muted);
+}
+
+.btn-build .btn-cost {
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.btn-build.selected {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 1px;
+  background: #3a4a38;
+}
+
+.btn-build.affordable .btn-cost {
+  color: #f7d86a;
+}
+
+.btn-build.too-expensive .btn-cost {
+  color: #e08a8a;
+}
+
+.game-shell {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  width: 100%;
+  max-width: 980px;
+  align-self: center;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+  background: #6f8f5f;
+  cursor: crosshair;
+  image-rendering: pixelated;
+}
+
+.overlay {
+  position: absolute;
+  inset: 10px;
+  background: rgba(20, 24, 20, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.overlay-card {
+  background: #2a332a;
+  border: 1px solid #556655;
+  border-radius: 10px;
+  padding: 28px 32px;
+  text-align: center;
+  min-width: 280px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+.overlay-card h2 {
+  margin: 0 0 10px;
+  font-size: 30px;
+}
+
+.overlay-card p {
+  margin: 0 0 18px;
+  color: var(--muted);
+}
+
+.status {
+  color: var(--muted);
+  font-size: 14px;
+  min-height: 20px;
+  padding: 0 4px;
+}
+
+/* Этап 5: панель улучшения выбранной башни */
+.upgrade-bar {
+  justify-content: space-between;
+}
+
+.upgrade-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.upgrade-name {
+  font-weight: 700;
+  color: var(--accent-strong);
+}
+
+.upgrade-details {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.btn-upgrade {
+  background: #5a4f7a;
+  border-color: #7266a0;
+}
+
+.btn-upgrade:hover:not(:disabled) {
+  background: #6a5d90;
+}
+
+.btn-upgrade .upgrade-cost {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+@media (max-width: 700px) {
+  body {
+    padding: 10px;
+  }
+  .hud-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .stats {
+    width: 100%;
+  }
+  .stat {
+    flex: 1;
+  }
+  .controls {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

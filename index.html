@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tower Defense</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="hud">
+      <div class="hud-top">
+        <div>
+          <h1>Tower Defense</h1>
+          <p class="hint">Выбери башню, поставь её на площадку и отражай волны.</p>
+        </div>
+        <div class="stats">
+          <div class="stat"><span class="stat-label">Монеты</span><span id="coins" class="stat-value">120</span></div>
+          <div class="stat"><span class="stat-label">Жизни</span><span id="lives" class="stat-value">10</span></div>
+          <div class="stat"><span class="stat-label">Волна</span><span id="wave" class="stat-value">0 / 5</span></div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="build-menu" id="buildMenu">
+          <span class="build-title">Постройка:</span>
+          <button class="btn btn-build" data-type="cannon"><span class="btn-name">Пушка</span><span class="btn-cost">50</span></button>
+          <button class="btn btn-build" data-type="frost"><span class="btn-name">Лёд</span><span class="btn-cost">75</span></button>
+          <button class="btn btn-build" data-type="mortar"><span class="btn-name">Мортира</span><span class="btn-cost">100</span></button>
+          <button class="btn btn-secondary" id="buildCancel">Отмена</button>
+          <span class="build-hint" id="buildHint">Выбери свободную площадку на карте</span>
+        </div>
+
+        <div class="wave-controls">
+          <button class="btn btn-primary" id="startWaveBtn">Начать волну</button>
+          <span class="wave-status" id="waveStatus"></span>
+        </div>
+      </div>
+
+      <div class="controls upgrade-bar">
+        <div class="upgrade-info">
+          <span class="build-title">Выбранная башня:</span>
+          <span class="upgrade-name" id="upgradeName">—</span>
+          <span class="upgrade-details" id="upgradeDetails">Кликни по башне на карте.</span>
+        </div>
+        <button class="btn btn-upgrade" id="upgradeBtn" disabled>Улучшить</button>
+      </div>
+    </header>
+
+    <main class="game-shell">
+      <canvas id="game" width="960" height="640" aria-label="Игровое поле" role="img"></canvas>
+      <div class="overlay hidden" id="overlay">
+        <div class="overlay-card">
+          <h2 id="overlayTitle">Поражение</h2>
+          <p id="overlayText">База уничтожена. Попробуй ещё раз.</p>
+          <button class="btn btn-primary" id="restartBtn">Начать заново</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="status" id="status">Готово к игре. Нажми «Начать волну».</footer>
+  </div>
+
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
